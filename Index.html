@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistem Laboratorium RS - Enhanced</title>
+<style>
+body{font-family:Segoe UI,Arial;background:#f4f8ff;margin:0}
+header{background:linear-gradient(135deg,#0d6efd,#20c997);color:#fff;padding:20px;text-align:center}
+.container{max-width:1500px;margin:auto;padding:20px}
+.card{background:#fff;padding:20px;border-radius:15px;box-shadow:0 4px 12px rgba(0,0,0,.1);margin-bottom:20px}
+input,select,textarea{width:100%;padding:10px;margin:5px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
+button{background:#0d6efd;color:white;border:none;padding:12px 18px;border-radius:8px;cursor:pointer;margin:5px}
+table{width:100%;border-collapse:collapse}
+th,td{border:1px solid #ddd;padding:8px}
+th{background:#0d6efd;color:white}
+.normal{color:green;font-weight:bold}
+.abnormal{color:red;font-weight:bold}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🏥 SISTEM INFORMASI LABORATORIUM</h1>
+<h3>RS Medika Jaya</h3>
+</header>
+
+<div class="container">
+
+<div class="card">
+<h2>Data Analis</h2>
+<input id="analis" placeholder="Nama Analis">
+</div>
+
+<div class="card">
+<h2>Biodata Pasien</h2>
+<div class="grid">
+<input id="nama" placeholder="Nama Pasien">
+<input id="rm" placeholder="No Rekam Medis">
+<input id="umur" placeholder="Umur">
+<input id="jk" placeholder="Jenis Kelamin">
+</div>
+<textarea id="alamat" placeholder="Alamat"></textarea>
+</div>
+
+<div class="card">
+<h2>Jenis Pemeriksaan</h2>
+<select id="jenis">
+<option>Rawat Jalan</option>
+<option>Rawat Inap</option>
+<option>Medical Check Up</option>
+<option>IGD</option>
+</select>
+
+<h3>Pilih Parameter Pemeriksaan</h3>
+
+<label><input type="checkbox" onchange="tampilSemua()"> Hematologi</label>
+<label><input type="checkbox" onchange="tampilSemua()" id="kimiaChk"> Kimia Klinik</label>
+<label><input type="checkbox" onchange="tampilSemua()" id="urinChk"> Urinalisis</label>
+<label><input type="checkbox" onchange="tampilSemua()" id="imunoChk"> Imunoserologi</label>
+
+<div id="areaParameter"></div>
+</div>
+
+<div class="card">
+<button onclick="buatHasil()">📄 Buat Hasil Pemeriksaan</button>
+<button onclick="window.print()">🖨 Cetak</button>
+</div>
+
+<div class="card">
+<h2>Hasil Pemeriksaan</h2>
+<div id="hasil"></div>
+</div>
+
+</div>
+
+<script>
+const data={
+hematologi:[["Hemoglobin","12-16 g/dL"],["Leukosit","4.000-11.000/µL"],["Trombosit","150.000-450.000/µL"],["Hematokrit","36-46 %"]],
+kimia:[["Glukosa Darah","70-140 mg/dL"],["Kolesterol Total","<200 mg/dL"],["SGOT","0-35 U/L"],["SGPT","0-45 U/L"]],
+urinalisis:[["Protein","Negatif"],["Glukosa Urine","Negatif"],["pH Urine","4.5-8"]],
+imuno:[["HBsAg","Non Reaktif"],["HIV","Non Reaktif"],["NS1 Dengue","Negatif"]]
+};
+
+function tampilSemua(){
+let area=document.getElementById("areaParameter");
+area.innerHTML="";
+
+document.querySelectorAll('input[type=checkbox]').forEach(chk=>{
+if(chk.checked){
+let kategori=chk.parentElement.textContent.trim().toLowerCase().split(" ")[0];
+
+if(kategori==="kimia") kategori="kimia";
+if(kategori==="hematologi") kategori="hematologi";
+if(kategori==="urinalisis") kategori="urinalisis";
+if(kategori==="imunoserologi") kategori="imuno";
+
+let html="<h3>"+chk.parentElement.textContent.trim()+"</h3><table><tr><th>Pilih</th><th>Pemeriksaan</th><th>Nilai Rujukan</th><th>Hasil</th><th>Status</th></tr>";
+
+data[kategori].forEach(x=>{
+html+=`<tr>
+<td><input type="checkbox" class="pilihParam" checked></td>
+<td>${x[0]}</td>
+<td>${x[1]}</td>
+<td><input type="text"></td>
+<td>
+<select>
+<option>Normal</option>
+<option>Abnormal</option>
+</select>
+</td>
+</tr>`;
+});
+
+html+="</table>";
+area.innerHTML+=html;
+}
+});
+}
+
+function buatHasil(){
+let html=`
+<h3>HASIL PEMERIKSAAN LABORATORIUM</h3>
+<p>
+<b>Nama :</b> ${nama.value}<br>
+<b>No RM :</b> ${rm.value}<br>
+<b>Umur :</b> ${umur.value}<br>
+<b>Jenis Kelamin :</b> ${jk.value}<br>
+<b>Alamat :</b> ${alamat.value}<br>
+<b>Jenis Pemeriksaan :</b> ${jenis.value}<br>
+<b>Analis :</b> ${analis.value}
+</p>
+
+<table>
+<tr>
+<th>Pemeriksaan</th>
+<th>Nilai Rujukan</th>
+<th>Hasil</th>
+<th>Status</th>
+</tr>`;
+
+document.querySelectorAll("#areaParameter table tr").forEach((row,i)=>{
+if(i===0) return;
+let pilih=row.cells[0]?.querySelector("input");
+if(!pilih || !pilih.checked) return;
+
+let pemeriksaan=row.cells[1].innerText;
+let rujukan=row.cells[2].innerText;
+let hasil=row.cells[3].querySelector("input").value;
+let status=row.cells[4].querySelector("select").value;
+
+html+=`<tr>
+<td>${pemeriksaan}</td>
+<td>${rujukan}</td>
+<td>${hasil}</td>
+<td class="${status==='Normal'?'normal':'abnormal'}">${status}</td>
+</tr>`;
+});
+
+html+=`</table><br><br><b>Tanda Tangan Analis :</b> ${analis.value}`;
+document.getElementById("hasil").innerHTML=html;
+}
+</script>
+
+</body>
+</html>
